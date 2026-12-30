@@ -1,0 +1,22 @@
+services:
+  capacity:
+    image: postgres:16-bookworm
+    user: postgres
+    network_mode: none
+    working_dir: /proof
+    entrypoint: ["/bin/sh", "check.sh"]
+    volumes: ["./:/proof:ro"]
+    tmpfs: ["/tmp:mode=1777"]
+    shm_size: 96mb
+    security_opt: ["no-new-privileges:true"]
+  callback:
+    depends_on:
+      capacity:
+        condition: service_completed_successfully
+    image: python:3.12-slim-bookworm
+    user: "65534:65534"
+    network_mode: none
+    working_dir: /proof
+    entrypoint: ["python3", "-B", "webhook.py"]
+    volumes: ["./:/proof:ro"]
+    security_opt: ["no-new-privileges:true"]
